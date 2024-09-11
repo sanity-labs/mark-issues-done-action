@@ -24968,10 +24968,10 @@ const sdk_1 = __nccwpck_require__(8851);
  */
 async function run() {
     try {
-        const linearApiToken = core.getInput('linear_token');
+        const linearApiToken = core.getInput('linear_api_key');
         const repositoryName = core.getInput('repository_name');
         const initial_state_id = core.getInput('initial_state_id');
-        const new_state_id = core.getInput('new_state_id');
+        const done_state_id = core.getInput('done_state_id');
         if (!linearApiToken || !repositoryName) {
             console.error('Linear API token and repository name are required.');
             process.exit(1);
@@ -24996,7 +24996,7 @@ async function run() {
                 console.log(`- Updating ${issue.title} (${issue.identifier})`);
                 try {
                     await linear.updateIssue(issue.id, {
-                        stateId: new_state_id
+                        stateId: done_state_id
                     });
                     console.log(`  Updated successfully.`);
                 }

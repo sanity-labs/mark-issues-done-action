@@ -28,7 +28,7 @@ jobs:
           linear_api_key: ${{secrets.LINEAR_API_KEY}}
           repository_name: ${{github.event.repository.name}}
           initial_state_id: 'f39e3f44-58e1-4c01-8cb7-8497b7f27e52'
-          final_state_id: 'c7fa599f-2b6e-4361-a229-d8db2a901f8a'
+          done_state_id: 'c7fa599f-2b6e-4361-a229-d8db2a901f8a'
 
       - name: Print Output
         id: output

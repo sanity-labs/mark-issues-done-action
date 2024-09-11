@@ -7,10 +7,10 @@ import { LinearClient } from '@linear/sdk'
  */
 export async function run(): Promise<void> {
   try {
-    const linearApiToken: string = core.getInput('linear_token')
+    const linearApiToken: string = core.getInput('linear_api_key')
     const repositoryName: string = core.getInput('repository_name')
     const initial_state_id: string = core.getInput('initial_state_id')
-    const new_state_id: string = core.getInput('new_state_id')
+    const done_state_id: string = core.getInput('done_state_id')
 
     if (!linearApiToken || !repositoryName) {
       console.error('Linear API token and repository name are required.')
@@ -43,7 +43,7 @@ export async function run(): Promise<void> {
 
         try {
           await linear.updateIssue(issue.id, {
-            stateId: new_state_id
+            stateId: done_state_id
           })
           console.log(`  Updated successfully.`)
         } catch (updateError) {

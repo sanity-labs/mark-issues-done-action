@@ -11,15 +11,19 @@ branding:
 
 # Define your inputs here.
 inputs:
-  milliseconds:
-    description: 'Your input description here'
+  linear_api_key:
+    description: 'Your Linear API key'
     required: true
-    default: '1000'
-
-# Define your outputs here.
-outputs:
-  time:
-    description: 'Your output description here'
+  repository_name:
+    description: 'The name of your repository'
+    required: true
+  initial_state_id:
+    description:
+      'The starting state id of the Linear issues you want to mark done'
+    required: true
+  done_state_id:
+    description: 'The state id for Done issues in Linear'
+    required: true
 
 runs:
   using: node20
