@@ -1,6 +1,6 @@
-name: 'The name of your action here'
-description: 'Provide a description here'
-author: 'Your name or organization here'
+name: 'Mark Linear Issues Done on Tagged Release'
+description: 'A reusable Github action that marks issues linked to a tagged release as "Done" on new tagged release.'
+author: 'Sanity, Inc.'
 
 # Add your action's branding here. This will appear on the GitHub Marketplace.
 branding:

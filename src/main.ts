@@ -1,5 +1,5 @@
 import * as core from '@actions/core'
-import { wait } from './wait'
+import { LinearClient } from '@linear/sdk'
 
 /**
  * The main function for the action.
@@ -7,18 +7,58 @@ import { wait } from './wait'
  */
 export async function run(): Promise<void> {
   try {
-    const ms: string = core.getInput('milliseconds')
+    const linearApiToken: string = core.getInput('linear_token')
+    const repositoryName: string = core.getInput('repository_name')
+    const initial_state_id: string = core.getInput('initial_state_id')
+    const new_state_id: string = core.getInput('new_state_id')
 
-    // Debug logs are only output if the `ACTIONS_STEP_DEBUG` secret is true
-    core.debug(`Waiting ${ms} milliseconds ...`)
+    if (!linearApiToken || !repositoryName) {
+      console.error('Linear API token and repository name are required.')
+      process.exit(1)
+    }
 
-    // Log the current timestamp, wait, then log the new timestamp
-    core.debug(new Date().toTimeString())
-    await wait(parseInt(ms, 10))
-    core.debug(new Date().toTimeString())
+    const linear = new LinearClient({ apiKey: linearApiToken })
 
-    // Set outputs for other workflow steps to use
-    core.setOutput('time', new Date().toTimeString())
+    console.log(`Processing for repository: ${repositoryName}`)
+
+    try {
+      const issues = await linear.issues({
+        filter: {
+          state: { id: { eq: initial_state_id } },
+          attachments: {
+            url: { contains: `/${repositoryName.toLowerCase()}/` }
+          }
+        }
+      })
+
+      if (issues.nodes.length === 0) {
+        console.log('No issues found with the specified initial state ID.')
+        return
+      }
+
+      console.log(`Found ${issues.nodes.length} issues to update:`)
+
+      for (const issue of issues.nodes) {
+        console.log(`- Updating ${issue.title} (${issue.identifier})`)
+
+        try {
+          await linear.updateIssue(issue.id, {
+            stateId: new_state_id
+          })
+          console.log(`  Updated successfully.`)
+        } catch (updateError) {
+          console.error(
+            `  Failed to update issue ${issue.identifier}:`,
+            updateError
+          )
+        }
+      }
+
+      console.log('Finished processing issues.')
+    } catch (error) {
+      console.error('Error querying or updating Linear API:', error)
+      process.exit(1)
+    }
   } catch (error) {
     // Fail the workflow run if an error occurs
     if (error instanceof Error) core.setFailed(error.message)
