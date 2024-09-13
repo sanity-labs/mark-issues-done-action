@@ -1,235 +1,122 @@
-# Create a GitHub Action Using TypeScript
+# Mark linked Linear Issues as "Done"
 
-[![GitHub Super-Linter](https://github.com/actions/typescript-action/actions/workflows/linter.yml/badge.svg)](https://github.com/super-linter/super-linter)
-![CI](https://github.com/actions/typescript-action/actions/workflows/ci.yml/badge.svg)
-[![Check dist/](https://github.com/actions/typescript-action/actions/workflows/check-dist.yml/badge.svg)](https://github.com/actions/typescript-action/actions/workflows/check-dist.yml)
-[![CodeQL](https://github.com/actions/typescript-action/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/actions/typescript-action/actions/workflows/codeql-analysis.yml)
-[![Coverage](./badges/coverage.svg)](./badges/coverage.svg)
+This repository contains a reusable GitHub Action that automates the process of
+marking "In staging" or "Merged" Issues in Linear as "Done".
 
-Use this template to bootstrap the creation of a TypeScript action. :rocket:
+Linear (for now) only allows you to change the state of an issue with a linked
+Github PR when the PR is merged. By default, this marks the issue as "Done".
+However, at Sanity, many of our repositories are only actually released to
+production when a new git tag is pushed.
 
-This template includes compilation support, tests, a validation workflow,
-publishing, and versioning guidance.
+This means teams are presented with a tradeoff: keep the default automation and
+not know if "Done" means "Released" or create a new state on merge like "In
+staging" or "Merged" and manually mark the issue as "Done" when the code is
+released.
 
-If you are new, there's also a simpler introduction in the
-[Hello world JavaScript action repository](https://github.com/actions/hello-world-javascript-action).
-
-## Create Your Own Action
-
-To create your own action, you can use this repository as a template! Just
-follow the below instructions:
-
-1. Click the **Use this template** button at the top of the repository
-1. Select **Create a new repository**
-1. Select an owner and name for your new repository
-1. Click **Create repository**
-1. Clone your new repository
-
-> [!IMPORTANT]
->
-> Make sure to remove or update the [`CODEOWNERS`](./CODEOWNERS) file! For
-> details on how to use this file, see
-> [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
-
-## Initial Setup
-
-After you've cloned the repository to your local machine or codespace, you'll
-need to perform some initial setup steps before you can develop your action.
-
-> [!NOTE]
->
-> You'll need to have a reasonably modern version of
-> [Node.js](https://nodejs.org) handy (20.x or later should work!). If you are
-> using a version manager like [`nodenv`](https://github.com/nodenv/nodenv) or
-> [`nvm`](https://github.com/nvm-sh/nvm), this template has a `.node-version`
-> file at the root of the repository that will be used to automatically switch
-> to the correct version when you `cd` into the repository. Additionally, this
-> `.node-version` file is used by GitHub Actions in any `actions/setup-node`
-> actions.
-
-1. :hammer_and_wrench: Install the dependencies
-
-   ```bash
-   npm install
-   ```
-
-1. :building_construction: Package the TypeScript for distribution
-
-   ```bash
-   npm run bundle
-   ```
-
-1. :white_check_mark: Run the tests
-
-   ```bash
-   $ npm test
-
-   PASS  ./index.test.js
-     ✓ throws invalid number (3ms)
-     ✓ wait 500 ms (504ms)
-     ✓ test runs (95ms)
-
-   ...
-   ```
-
-## Update the Action Metadata
-
-The [`action.yml`](action.yml) file defines metadata about your action, such as
-input(s) and output(s). For details about this file, see
-[Metadata syntax for GitHub Actions](https://docs.github.com/en/actions/creating-actions/metadata-syntax-for-github-actions).
-
-When you copy this repository, update `action.yml` with the name, description,
-inputs, and outputs for your action.
-
-## Update the Action Code
-
-The [`src/`](./src/) directory is the heart of your action! This contains the
-source code that will be run when your action is invoked. You can replace the
-contents of this directory with your own code.
-
-There are a few things to keep in mind when writing your action code:
-
-- Most GitHub Actions toolkit and CI/CD operations are processed asynchronously.
-  In `main.ts`, you will see that the action is run in an `async` function.
-
-  ```javascript
-  import * as core from '@actions/core'
-  //...
-
-  async function run() {
-    try {
-      //...
-    } catch (error) {
-      core.setFailed(error.message)
-    }
-  }
-  ```
-
-  For more information about the GitHub Actions toolkit, see the
-  [documentation](https://github.com/actions/toolkit/blob/master/README.md).
-
-So, what are you waiting for? Go ahead and start customizing your action!
-
-1. Create a new branch
-
-   ```bash
-   git checkout -b releases/v1
-   ```
-
-1. Replace the contents of `src/` with your action code
-1. Add tests to `__tests__/` for your source code
-1. Format, test, and build the action
-
-   ```bash
-   npm run all
-   ```
-
-   > This step is important! It will run [`ncc`](https://github.com/vercel/ncc)
-   > to build the final JavaScript action code with all dependencies included.
-   > If you do not run this step, your action will not work correctly when it is
-   > used in a workflow. This step also includes the `--license` option for
-   > `ncc`, which will create a license file for all of the production node
-   > modules used in your project.
-
-1. Commit your changes
-
-   ```bash
-   git add .
-   git commit -m "My first action is ready!"
-   ```
-
-1. Push them to your repository
-
-   ```bash
-   git push -u origin releases/v1
-   ```
-
-1. Create a pull request and get feedback on your action
-1. Merge the pull request into the `main` branch
-
-Your action is now published! :rocket:
-
-For information about versioning your action, see
-[Versioning](https://github.com/actions/toolkit/blob/master/docs/action-versioning.md)
-in the GitHub Actions toolkit.
-
-## Validate the Action
-
-You can now validate the action by referencing it in a workflow file. For
-example, [`ci.yml`](./.github/workflows/ci.yml) demonstrates how to reference an
-action in the same repository.
-
-```yaml
-steps:
-  - name: Checkout
-    id: checkout
-    uses: actions/checkout@v4
-
-  - name: Test Local Action
-    id: test-action
-    uses: ./
-    with:
-      milliseconds: 1000
-
-  - name: Print Output
-    id: output
-    run: echo "${{ steps.test-action.outputs.time }}"
-```
-
-For example workflow runs, check out the
-[Actions tab](https://github.com/actions/typescript-action/actions)! :rocket:
+By using this action, teams can have the best of both worlds: use a custom state
+like "In staging" for merged PRs and have all of those issues automatically
+marked as "Done" when a production release is fired.
 
 ## Usage
 
-After testing, you can create version tag(s) that developers can use to
-reference different stable versions of your action. For more information, see
-[Versioning](https://github.com/actions/toolkit/blob/master/docs/action-versioning.md)
-in the GitHub Actions toolkit.
+To setup this action in a repository, you will need to:
 
-To include the action in a workflow in another repository, you can use the
-`uses` syntax with the `@` symbol to reference a specific branch, tag, or commit
-hash.
+1. Add a `LINEAR_API_TOKEN` to the target repository's Action Secrets
+2. Find the IDs of your team's "merged" state and "Done" state in Linear
+3. Add a new workflow to the target repository
 
-```yaml
-steps:
-  - name: Checkout
-    id: checkout
-    uses: actions/checkout@v4
+### 1. Adding a `LINEAR_API_TOKEN`
 
-  - name: Test Local Action
-    id: test-action
-    uses: actions/typescript-action@v1 # Commit with the `v1` tag
-    with:
-      milliseconds: 1000
+To create a new Linear API token, you can head to Linear's
+[API Settings page](https://linear.app/sanity/settings/api) and create a new
+"Personal API key".
 
-  - name: Print Output
-    id: output
-    run: echo "${{ steps.test-action.outputs.time }}"
+Once you have an API token from Linear, you can add it as a repository secret by
+following
+[this guide from GitHub](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions#creating-secrets-for-a-repository).
+
+### 2. Find your team's state IDs
+
+States in Linear are scoped to Teams and not across organizations. So, in order
+to use this action on your team, you'll need to find the unique IDs for both
+your custom "merged" state as well as the "Done" state for your team.
+
+To do this, you can use the API token we generated in the previous step (or
+generate another one) and run the following query in
+[Linear's GraphQL API explorer](https://studio.apollographql.com/public/Linear-API/variant/current/explorer):
+
+```sh
+query Query($filter: IssueFilter){
+  issues(filter: $filter) {
+    nodes {
+      id
+      title
+      state {
+        id
+        name
+      }
+    }
+  }
+}
 ```
 
-## Publishing a New Release
+In the "Variables" input, add the following JSON parameters. Be sure to adjust
+the variables for your team:
 
-This project includes a helper script, [`script/release`](./script/release)
-designed to streamline the process of tagging and pushing new releases for
-GitHub Actions.
+```json
+{
+  "filter": {
+    "team": {
+      "name": { "eq": "YOUR_LINEAR_TEAM_NAME" }
+    },
+    "state": {
+      "name": { "eq": "Done" }
+    }
+  }
+}
+```
 
-GitHub Actions allows users to select a specific version of the action to use,
-based on release tags. This script simplifies this process by performing the
-following steps:
+You can run this twice to find both state IDs. Once you have both IDs, you have
+everything you need to...
 
-1. **Retrieving the latest release tag:** The script starts by fetching the most
-   recent SemVer release tag of the current branch, by looking at the local data
-   available in your repository.
-1. **Prompting for a new release tag:** The user is then prompted to enter a new
-   release tag. To assist with this, the script displays the tag retrieved in
-   the previous step, and validates the format of the inputted tag (vX.X.X). The
-   user is also reminded to update the version field in package.json.
-1. **Tagging the new release:** The script then tags a new release and syncs the
-   separate major tag (e.g. v1, v2) with the new release tag (e.g. v1.0.0,
-   v2.1.2). When the user is creating a new major release, the script
-   auto-detects this and creates a `releases/v#` branch for the previous major
-   version.
-1. **Pushing changes to remote:** Finally, the script pushes the necessary
-   commits, tags and branches to the remote repository. From here, you will need
-   to create a new release in GitHub so users can easily reference the new tags
-   in their workflows.
+### 3. Create your new GitHub workflow
+
+Make a new file in `.github/workflows` inside your target repository and create
+a new `.yml` file similar to this example:
+
+```yml
+name: Mark YOUR_TEAM_NAME Issues Done on Release
+
+on:
+  push:
+    tags:
+      - 'production*'
+
+jobs:
+  mark-issues-done:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v4
+
+      - name: Mark Linear issues Done
+        id: mark-issues-done
+        uses: sanity-io/mark-issues-done-action
+        with:
+          linear_api_key: ${{secrets.LINEAR_API_TOKEN}}
+          repository_name: ${{github.event.repository.name}}
+          initial_state_id: 'YOUR_MERGED_STATE_ID'
+          done_state_id: 'YOUR_DONE_STATE_ID'
+```
+
+If all has gone according to plan, you should now have your merged state issues
+automatically marked as "Done" when a new tagged release is made.
+
+You can adjust this example for your repositories specific production deployment
+trigger.
+
+## Need help?
+
+If you have questions or run into any issues, feel free to ping
+[Drew Lyton](https://sanity-io.slack.com/team/U066GJZV4B0) on Slack.
