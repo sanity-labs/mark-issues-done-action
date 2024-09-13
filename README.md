@@ -4,11 +4,11 @@ This repository contains a reusable GitHub Action that automates the process of
 marking "In staging" or "Merged" Issues in Linear as "Done".
 
 Linear (for now) only allows you to change the state of an issue with a linked
-Github PR when the PR is merged. By default, this marks the issue as "Done".
+GitHub PR when the PR is merged. By default, this marks the issue as "Done".
 However, at Sanity, many of our repositories are only actually released to
-production when a new git tag is pushed.
+production when a new Git tag is pushed.
 
-This means teams are presented with a tradeoff: keep the default automation and
+This means teams are presented with a trade-off: keep the default automation and
 not know if "Done" means "Released" or create a new state on merge like "In
 staging" or "Merged" and manually mark the issue as "Done" when the code is
 released.
@@ -33,7 +33,7 @@ To create a new Linear API token, you can head to Linear's
 
 Once you have an API token from Linear, you can add it as a repository secret by
 following
-[this guide from GitHub](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions#creating-secrets-for-a-repository).
+[this guide from GitHub](https://docs.GitHub.com/en/actions/security-for-GitHub-actions/security-guides/using-secrets-in-GitHub-actions#creating-secrets-for-a-repository).
 
 ### 2. Find your team's state IDs
 
@@ -81,7 +81,7 @@ everything you need to...
 
 ### 3. Create your new GitHub workflow
 
-Make a new file in `.github/workflows` inside your target repository and create
+Make a new file in `.GitHub/workflows` inside your target repository and create
 a new `.yml` file similar to this example:
 
 ```yml
@@ -105,7 +105,7 @@ jobs:
         uses: sanity-io/mark-issues-done-action
         with:
           linear_api_key: ${{secrets.LINEAR_API_TOKEN}}
-          repository_name: ${{github.event.repository.name}}
+          repository_name: ${{GitHub.event.repository.name}}
           initial_state_id: 'YOUR_MERGED_STATE_ID'
           done_state_id: 'YOUR_DONE_STATE_ID'
 ```
