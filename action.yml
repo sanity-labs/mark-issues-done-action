@@ -24,6 +24,23 @@ inputs:
   done_state_id:
     description: 'The state id for Done issues in Linear'
     required: true
+  only_released_prs:
+    description:
+      'Only update issues with a linked PR in this repository whose merge commit
+      is part of release_ref. Off by default.'
+    required: false
+    default: 'false'
+  github_token:
+    description:
+      'Token used to read PRs and compare commits when only_released_prs is on'
+    required: false
+    default: ${{ github.token }}
+  release_ref:
+    description:
+      'The tag or commit being released. Defaults to the commit that triggered
+      the workflow.'
+    required: false
+    default: ''
 
 runs:
   using: node20

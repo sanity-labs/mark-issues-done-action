@@ -24962,6 +24962,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.run = run;
 const core = __importStar(__nccwpck_require__(2186));
 const sdk_1 = __nccwpck_require__(8851);
+const release_1 = __nccwpck_require__(7776);
 /**
  * The main function for the action.
  * @returns {Promise<void>} Resolves when the action is complete.
@@ -24972,9 +24973,22 @@ async function run() {
         const repositoryName = core.getInput('repository_name');
         const initial_state_id = core.getInput('initial_state_id');
         const done_state_id = core.getInput('done_state_id');
+        const onlyReleased = core.getBooleanInput('only_released_prs');
         if (!linearApiToken || !repositoryName) {
             console.error('Linear API token and repository name are required.');
             process.exit(1);
+        }
+        let releaseCheck;
+        if (onlyReleased) {
+            const token = core.getInput('github_token');
+            const repository = process.env.GITHUB_REPOSITORY ?? '';
+            const ref = core.getInput('release_ref') || process.env.GITHUB_SHA || '';
+            if (!token || !repository || !ref) {
+                core.setFailed('only_released_prs needs github_token, GITHUB_REPOSITORY and a release ref.');
+                return;
+            }
+            releaseCheck = { token, repository, ref };
+            console.log(`Only issues whose PRs are in ${ref} will be updated.`);
         }
         const linear = new sdk_1.LinearClient({ apiKey: linearApiToken });
         console.log(`Processing for repository: ${repositoryName}`);
@@ -24991,8 +25005,27 @@ async function run() {
                 console.log('No issues found with the specified initial state ID.');
                 return;
             }
-            console.log(`Found ${issues.nodes.length} issues to update:`);
+            console.log(`Found ${issues.nodes.length} issues to check:`);
             for (const issue of issues.nodes) {
+                if (releaseCheck) {
+                    try {
+                        const attachments = await issue.attachments();
+                        const prs = (0, release_1.pullRequestNumbers)(attachments.nodes.map(a => a.url), releaseCheck.repository);
+                        const released = [];
+                        for (const pr of prs) {
+                            if (await (0, release_1.isInRelease)(releaseCheck, pr))
+                                released.push(pr);
+                        }
+                        if (released.length === 0) {
+                            console.log(`- Skipping ${issue.identifier}: no linked PR is in this release.`);
+                            continue;
+                        }
+                    }
+                    catch (checkError) {
+                        console.error(`- Skipping ${issue.identifier}: release check failed:`, checkError);
+                        continue;
+                    }
+                }
                 console.log(`- Updating ${issue.title} (${issue.identifier})`);
                 try {
                     await linear.updateIssue(issue.id, {
@@ -25016,6 +25049,52 @@ async function run() {
         if (error instanceof Error)
             core.setFailed(error.message);
     }
+}
+
+
+/***/ }),
+
+/***/ 7776:
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.pullRequestNumbers = pullRequestNumbers;
+exports.isInRelease = isInRelease;
+const PR_URL = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/i;
+async function gh(token, path) {
+    return fetch(`https://api.github.com${path}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+        }
+    });
+}
+function pullRequestNumbers(urls, repository) {
+    const numbers = new Set();
+    for (const url of urls) {
+        const match = PR_URL.exec(url);
+        if (match &&
+            `${match[1]}/${match[2]}`.toLowerCase() === repository.toLowerCase()) {
+            numbers.add(Number(match[3]));
+        }
+    }
+    return [...numbers];
+}
+async function isInRelease(check, prNumber) {
+    const pr = await gh(check.token, `/repos/${check.repository}/pulls/${prNumber}`);
+    if (!pr.ok)
+        throw new Error(`Reading PR #${prNumber} failed: ${pr.status}`);
+    const { merged, merge_commit_sha } = (await pr.json());
+    if (!merged || !merge_commit_sha)
+        return false;
+    const compare = await gh(check.token, `/repos/${check.repository}/compare/${merge_commit_sha}...${encodeURIComponent(check.ref)}`);
+    if (!compare.ok)
+        throw new Error(`Comparing PR #${prNumber} with ${check.ref} failed: ${compare.status}`);
+    const { status } = (await compare.json());
+    return status === 'ahead' || status === 'identical';
 }
 
 
