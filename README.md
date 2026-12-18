@@ -120,3 +120,25 @@ trigger.
 
 If you have questions or run into any issues, feel free to ping
 [Drew Lyton](https://sanity-io.slack.com/team/U066GJZV4B0) on Slack.
+
+## Only mark issues whose PRs are in the release
+
+By default the action moves every issue in `initial_state_id` that links a PR in
+this repository, even if that PR isn't in the tag being released (for example a
+hotfix tag cut from an older commit). Set `only_released_prs: true` to move an
+issue only when at least one of its linked PRs in this repository has its merge
+commit in the release:
+
+```yaml
+- uses: sanity-labs/mark-issues-done-action@<sha>
+  with:
+    linear_api_key: ${{ secrets.LINEAR_API_KEY }}
+    repository_name: ${{ github.event.repository.name }}
+    initial_state_id: '<state id>'
+    done_state_id: '<state id>'
+    only_released_prs: true
+    # release_ref defaults to the commit that triggered the workflow
+```
+
+The job needs `contents: read` and `pull-requests: read`. Issues that are
+skipped stay in their current state and are picked up by a later release.
